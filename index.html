@@ -3,6 +3,9 @@
 <head>
 <meta charset="utf-8">
 <title>Sunlit loft</title>
+<link rel="icon" href="av-icon-light.png" type="image/png" media="(prefers-color-scheme: light)">
+<link rel="icon" href="av-icon-dark.png" type="image/png" media="(prefers-color-scheme: dark)">
+<link rel="apple-touch-icon" href="av-icon-dark.png">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preload" as="image" type="image/avif" fetchpriority="high" imagesrcset="assets/loft-hero-1920.avif 1920w, assets/loft-hero-2880.avif 2880w, assets/loft-hero-3840.avif 3840w" imagesizes="(max-width: 720px) 89vh, (max-aspect-ratio: 16/9) 177.8vh, 100vw">
@@ -97,7 +100,7 @@ a{color:#f6ecdc}a:hover{color:#ffffff}
 /* a soft shade across the top keeps the name readable over the bright ceiling */
 .ch-shade{position:absolute;left:0;right:0;top:0;z-index:1;height:clamp(96px,18vh,168px);background:linear-gradient(to bottom,rgba(0,0,0,.42),rgba(0,0,0,0));pointer-events:none}
 .ch-logo{position:absolute;left:var(--gut);top:var(--gut);z-index:3;display:flex;align-items:center;gap:10px;font-size:16px;font-weight:500;line-height:20px;color:#fff;text-shadow:0 1px 10px rgba(0,0,0,.45);pointer-events:none}
-.ch-logo svg{width:19px;height:19px;filter:drop-shadow(0 1px 6px rgba(0,0,0,.4))}
+.ch-logo img{width:32px;height:32px;margin:-6px 0 -6px -4px;filter:drop-shadow(0 1px 6px rgba(0,0,0,.4))}
 @keyframes chFade{from{opacity:0}to{opacity:1}}
 .ch-split,.ch-shade,.ch-logo{animation:chFade 400ms ease-out backwards}
 .ch[data-in=false] .ch-split,.ch[data-in=false] .ch-shade,.ch[data-in=false] .ch-logo{animation:none;opacity:0}
@@ -258,7 +261,7 @@ a{color:#f6ecdc}a:hover{color:#ffffff}
         </button>
       </div>
       <div class="ch-shade" aria-hidden="true"></div>
-      <div class="ch-logo" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><ellipse cx="12" cy="12" rx="10.2" ry="4.6" transform="rotate(-28 12 12)"></ellipse><circle cx="12" cy="12" r="2.4" fill="currentColor" stroke="none"></circle></svg><span>Aditya Verma</span></div>
+      <div class="ch-logo" aria-hidden="true"><img src="av-icon-dark.png" alt="" width="32" height="32"><span>Aditya Verma</span></div>
     </section>
   </sc-if>
 <canvas ref="{{ canvasRef }}" tabIndex="0" aria-label="3D view of a sunlit loft studio. Drag to look around. Use W A S D, the arrow keys or scroll to walk." onPointerEnter="{{ grabFocus }}" onPointerDown="{{ onDown }}" onPointerMove="{{ onMove }}" onPointerUp="{{ onUp }}" onPointerCancel="{{ onUp }}" onWheel="{{ onWheel }}" onBlur="{{ onBlur }}" style="display: block; width: 100%; height: 100%; outline: none; touch-action: none; cursor: {{ cursor }}; filter: {{ canvasFilter }}; transition: filter 1500ms ease"></canvas></div>
