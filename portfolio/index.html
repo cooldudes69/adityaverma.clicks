@@ -1,0 +1,339 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Aditya Verma — Photographs</title>
+<meta name="description" content="Photographs by Aditya Verma, on a sphere you can turn with your hand.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #141414;
+    --muted: #5c5c5c;
+    --line: #cfcfcf;
+    --bg: #ebebeb;
+    --ui: 'Libre Franklin', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+    --gut: clamp(18px, 2.05vw, 34px);
+    --ease: cubic-bezier(.2, .8, .2, 1);
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
+  /* a flat, neutral grey: no warm cast and no glow, so the photographs keep their own colour */
+  body { background: var(--bg); color: var(--ink); font-family: var(--ui); overflow: hidden; -webkit-font-smoothing: antialiased; }
+  canvas#gl { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; cursor: grab; outline: none; }
+  canvas#gl.drag { cursor: grabbing; }
+  canvas#gl.hover { cursor: pointer; }
+
+  .ui { position: fixed; inset: 0; pointer-events: none; z-index: 2; }
+  .ui a, .ui button { pointer-events: auto; }
+
+  /* whose photographs these are; the sphere does the rest */
+  .who { position: absolute; left: var(--gut); top: var(--gut); }
+  h1 { margin: 0; display: flex; align-items: center; gap: 10px; font-size: clamp(22px, 1.9vw, 30px); font-weight: 500; line-height: 1.15; letter-spacing: -0.01em; }
+  h1 svg { width: 0.75em; height: 0.75em; flex: none; }
+  .who p { margin: 4px 0 0; font-size: 15px; line-height: 1.4; color: var(--muted); }
+
+  .loft { position: absolute; right: var(--gut); top: calc(var(--gut) - 10px); min-height: 44px; padding: 0 2px; font: inherit; font-size: 15px; color: var(--ink); background: none; border: 0; cursor: pointer; display: none; text-decoration: underline; text-decoration-color: transparent; text-underline-offset: 4px; }
+  .embedded .loft { display: block; }
+  .embedded .loft[hidden] { display: none; }
+  .loft .s { display: none; }
+  .loft b { font-weight: 400; font-variant-numeric: tabular-nums; }
+  .loft:hover { text-decoration-color: currentColor; }
+  .loft:focus-visible, .bar button:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; border-radius: 4px; }
+
+  /* how to use the sphere, said once in plain words */
+  .how { position: absolute; left: var(--gut); bottom: calc(var(--gut) + 4px); max-width: 21em; margin: 0; font-size: 15px; line-height: 1.45; color: var(--muted); text-wrap: pretty; }
+
+  /* the bar: + opens the photograph nearest you and x puts it back, the count says which one, the slideshow walks through them all */
+  .bar { position: absolute; left: 50%; bottom: var(--gut); transform: translateX(-50%); display: flex; align-items: center; height: 56px; padding: 0 20px 0 5px; border: 1px solid var(--line); border-radius: 28px; background: #f7f7f7; white-space: nowrap; }
+  .plus { width: 44px; height: 44px; border-radius: 50%; border: 0; background: #151515; color: #fff; display: grid; place-items: center; cursor: pointer; transition: background 200ms ease; }
+  .plus:hover { background: #000; }
+  .plus svg { width: 18px; height: 18px; transition: transform 300ms var(--ease); }
+  .open .plus svg { transform: rotate(45deg); }
+  .count { margin: 0 16px; font-size: 15px; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .count b { font-weight: 500; color: var(--ink); }
+  .bar .sep { width: 1px; height: 22px; background: var(--line); }
+  .bar .go { margin-left: 16px; min-height: 44px; padding: 0; font: inherit; font-size: 15px; font-weight: 500; background: none; border: 0; cursor: pointer; color: var(--ink); text-decoration: underline; text-decoration-color: transparent; text-underline-offset: 4px; }
+  .bar .go:hover { text-decoration-color: currentColor; }
+
+  .note { position: absolute; left: 50%; top: var(--gut); transform: translateX(-50%); max-width: calc(100% - 2 * var(--gut) - 400px); font-size: 13px; line-height: 20px; color: var(--muted); text-align: center; display: none; }
+  .demo .note { display: block; }
+
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+  @media (max-width: 760px) {
+    .how { display: none; }
+    .bar { bottom: calc(var(--gut) + 6px); padding-right: 16px; }
+    .count { margin: 0 12px; }
+    .bar .go { margin-left: 12px; }
+    /* phones: the loft link sits on the right, level with the line under the name; the placeholder hint (for you, not visitors) stays on wider screens */
+    .loft { top: calc(var(--gut) + 26px); }
+    .demo .note { display: none; }
+  }
+  @media (max-width: 370px) {
+    .loft .f { display: none; }
+    .loft .s { display: inline; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .plus svg { transition: none; }
+  }
+</style>
+</head>
+<body>
+<canvas id="gl" tabindex="-1" aria-hidden="true"></canvas>
+
+<div class="ui">
+  <div class="who">
+    <h1><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><ellipse cx="12" cy="12" rx="10.2" ry="4.6" transform="rotate(-28 12 12)"/><circle cx="12" cy="12" r="2.4" fill="currentColor" stroke="none"/></svg>Aditya Verma</h1>
+    <p>Photographs</p>
+  </div>
+
+  <button class="loft" type="button" id="loft"><span class="f">← Back to the loft</span><span class="s">← Back to the loft</span></button>
+  <div class="note" role="note">Placeholder photographs. Add yours to portfolio/originals.</div>
+
+  <p class="how">Drag to turn the sphere. Click a photograph to open it, then use the arrow keys to move between them.</p>
+
+  <div class="bar">
+    <button class="plus" type="button" id="plus" aria-label="Open the photograph in front"><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M9 2v14M2 9h14"/></svg></button>
+    <span class="count" aria-live="polite"><b id="cur">00</b> / <span id="tot">00</span></span>
+    <span class="sep" aria-hidden="true"></span>
+    <button class="go" type="button" id="show">Start slideshow</button>
+  </div>
+</div>
+
+<nav class="sr" aria-label="Photographs"><ol id="list"></ol></nav>
+
+<script src="../assets/d19e023beb8e485ac1577d7a30f88ff8.js"></script>
+<script>
+(() => {
+  const T = window.THREE; if (!T) return;
+  if (T.ColorManagement && 'legacyMode' in T.ColorManagement) T.ColorManagement.legacyMode = false;
+  const embedded = window.parent !== window;
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const $ = (s) => document.getElementById(s);
+  if (embedded) document.body.classList.add('embedded');
+  const leave = () => { try { window.parent.postMessage({ type: 'portfolio:close' }, '*'); } catch (e) {} };
+  $('loft').addEventListener('click', leave);
+  // inside the loft site the gallery is either the desk monitor's screen (mode 'loft') or the way in on its own (mode 'photos'),
+  // in which case the button leads into the 3D loft and shows how far it has loaded
+  let mode = 'loft';
+  function loftButton(L) {
+    const b = $('loft'), f = b.querySelector('.f'), s = b.querySelector('.s');
+    if (mode !== 'photos') { b.hidden = false; f.textContent = s.textContent = '← Back to the loft'; return; }
+    if (L && L.failed) { b.hidden = true; return; }
+    b.hidden = false;
+    if (L && L.ready) { f.textContent = 'Enter the 3D loft →'; s.textContent = '3D loft →'; return; }
+    const pct = Math.max(0, Math.min(99, Math.round((L && L.pct) || 0)));
+    f.innerHTML = 'Enter the 3D loft · <b>' + pct + '%</b>'; s.innerHTML = '3D loft · <b>' + pct + '%</b>';
+  }
+
+  // ---------- renderer ----------
+  const canvas = $('gl');
+  const renderer = new T.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
+  renderer.setClearColor(0x000000, 0); renderer.outputEncoding = T.sRGBEncoding;
+  const scene = new T.Scene(), camera = new T.PerspectiveCamera(32, 1, 0.05, 50);
+  const ball = new T.Group(); scene.add(ball);
+  const R = 1, maxAniso = renderer.capabilities.getMaxAnisotropy();
+
+  // ---------- photographs ----------
+  let photos = [];
+  async function load() {
+    try { const r = await fetch('photos.json', { cache: 'no-cache' }); if (r.ok) { const L = await r.json(); if (Array.isArray(L)) photos = L.filter((p) => p && (p.thumb || p.src)); } } catch (e) {}
+    if (!photos.length) { photos = placeholders(16); document.body.classList.add('demo'); }
+    $('tot').textContent = pad(photos.length);
+    build();
+    if (!parked) { running = true; last = performance.now(); requestAnimationFrame(tick); }
+    else { try { renderer.compile(scene, camera); } catch (e) {} }   // waiting out of sight: have the shader ready for the first frame
+    if (!embedded) fontsIn();
+  }
+  const fontsIn = () => (document.fonts ? document.fonts.ready : Promise.resolve()).then(() => setTimeout(() => document.body.classList.add('in'), 60));
+  const pad = (k) => String(k).padStart(2, '0');
+  // stand-ins until real photographs are added
+  function placeholders(n) {
+    const out = [], A = [1.5, 0.75, 1.33, 1, 1.5, 0.8, 1.25, 1.5];
+    for (let i = 0; i < n; i++) {
+      const a = A[i % A.length], w = 720, h = Math.round(720 / a), c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d');
+      const hue = [24, 210, 32, 340, 200, 18, 260, 40][i % 8], g = x.createLinearGradient(0, 0, 0, h);
+      g.addColorStop(0, `hsl(${hue + 190} 18% ${58 + (i * 7) % 18}%)`); g.addColorStop(0.62, `hsl(${hue} 45% ${66 + (i * 5) % 14}%)`); g.addColorStop(1, `hsl(${hue} 20% ${30 + (i * 11) % 14}%)`);
+      x.fillStyle = g; x.fillRect(0, 0, w, h);
+      const sx = w * (0.22 + 0.56 * ((i * 0.618) % 1)), sy = h * 0.6, sg = x.createRadialGradient(sx, sy, 0, sx, sy, Math.min(w, h) * 0.55); sg.addColorStop(0, 'rgba(255,244,220,0.95)'); sg.addColorStop(0.05, 'rgba(255,226,180,0.7)'); sg.addColorStop(1, 'rgba(255,200,150,0)'); x.fillStyle = sg; x.fillRect(0, 0, w, h);
+      x.fillStyle = 'rgba(32,28,26,0.82)'; x.beginPath(); x.moveTo(0, h * 0.74); for (let k = 0; k <= 10; k++) x.lineTo(w * k / 10, h * (0.66 + 0.07 * Math.sin(k * 1.9 + i))); x.lineTo(w, h); x.lineTo(0, h); x.fill();
+      out.push({ canvas: c, w, h, title: 'Placeholder ' + pad(i + 1) });
+    }
+    return out;
+  }
+
+  // ---------- the cards: photographs set in rings of latitude round the sphere, each tangent to it ----------
+  const VS = 'varying vec2 vUv; varying vec3 vN; varying vec3 vV; void main(){ vUv = uv; vec4 mv = modelViewMatrix * vec4(position, 1.0); vN = normalize(normalMatrix * normal); vV = -mv.xyz; gl_Position = projectionMatrix * mv; }';
+  const FS = [
+    'uniform sampler2D uMap; uniform float uHas; uniform vec2 uSize; uniform float uImgA; uniform float uRad; uniform float uReveal; uniform vec3 uBlank; uniform vec3 uBack; uniform float uHover;',
+    'varying vec2 vUv; varying vec3 vN; varying vec3 vV;',
+    'float sdBox(vec2 p, vec2 b, float r) { vec2 q = abs(p) - b + r; return length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - r; }',
+    'void main() {',
+    '  vec2 p = (vUv - 0.5) * uSize; float d = sdBox(p, uSize * 0.5, uRad), aa = max(fwidth(d) * 0.75, 1e-5); float a = 1.0 - smoothstep(-aa, aa, d);',
+    '  float ndv = clamp(abs(dot(normalize(vN), normalize(vV))), 0.0, 1.0); vec3 col;',
+    '  float ca = uSize.x / uSize.y; vec2 uv = vUv - 0.5; if (uImgA > ca) uv.x *= ca / uImgA; else uv.y *= uImgA / ca;',   // cover: crop the photograph to the card
+    '  vec3 tex = texture2D(uMap, uv + 0.5).rgb;',
+    '  if (gl_FrontFacing) {',
+    '    col = mix(uBlank, tex, uReveal * uHas) * mix(0.8, 1.0, ndv) * (1.0 + 0.05 * uHover);',
+    '  } else col = uBack * mix(0.84, 1.0, ndv);',
+    '  if (a < 0.004) discard;',
+    '  gl_FragColor = vec4(col, a);',
+    '  #include <encodings_fragment>',
+    '}'].join('\n');
+  const geo = new T.PlaneGeometry(1, 1);
+  const blank = new T.Color('#f5f5f5'), back = new T.Color('#d3d3d3');
+  const texCache = new Map(), loader = new T.TextureLoader();
+  function texFor(pi, big, cb) {
+    const key = pi + (big ? ':L' : ':S'); if (texCache.has(key)) { const t = texCache.get(key); if (t.image) cb(t); else t.userData.cbs.push(cb); return; }
+    const p = photos[pi]; let t;
+    if (p.canvas) { t = new T.CanvasTexture(p.canvas); prep(t); texCache.set(key, t); cb(t); return; }
+    t = new T.Texture(); t.userData.cbs = [cb]; texCache.set(key, t);
+    loader.load(big ? p.src : (p.thumb || p.src), (img) => { const tx = img; prep(tx); texCache.set(key, tx); t.userData.cbs.forEach((f) => f(tx)); }, undefined, () => {});
+  }
+  function prep(t) { t.encoding = T.sRGBEncoding; t.anisotropy = Math.min(8, maxAniso); t.minFilter = T.LinearMipmapLinearFilter; t.generateMipmaps = true; t.needsUpdate = true; }
+
+  const cards = []; let W0 = 0.386, H0 = 0.29;
+  function build() {
+    const n = photos.length, target = Math.max(56, n);
+    const plan = (E) => { const w = 2 * Math.PI / E * 0.86, h = w * 0.75, dl = h * 1.13, rings = []; const k = Math.floor(1.33 / dl); for (let i = -k; i <= k; i++) { const lat = i * dl; rings.push([lat, Math.max(3, Math.round(E * Math.cos(lat)))]); } return { w, h, rings, total: rings.reduce((s, r) => s + r[1], 0) }; };
+    let E = 12, P = plan(E); while (P.total < target && E < 44) { E += 2; P = plan(E); }
+    W0 = P.w; H0 = P.h; let k = 0;
+    P.rings.forEach(([lat, cnt], ri) => {
+      const off = (ri % 2) * 0.5 + ri * 0.13;
+      for (let j = 0; j < cnt; j++, k++) {
+        const th = (j + off) / cnt * Math.PI * 2, nrm = new T.Vector3(Math.cos(lat) * Math.sin(th), Math.sin(lat), Math.cos(lat) * Math.cos(th));
+        const pi = k % n, p = photos[pi];
+        const mat = new T.ShaderMaterial({ vertexShader: VS, fragmentShader: FS, transparent: true, side: T.DoubleSide, depthWrite: true, extensions: { derivatives: true },
+          uniforms: { uMap: { value: null }, uHas: { value: 0 }, uSize: { value: new T.Vector2(W0, H0) }, uImgA: { value: p.w && p.h ? p.w / p.h : 1.5 }, uRad: { value: W0 * 0.055 }, uReveal: { value: 0 }, uBlank: { value: blank }, uBack: { value: back }, uHover: { value: 0 } } });
+        const m = new T.Mesh(geo, mat); m.position.copy(nrm).multiplyScalar(R); m.lookAt(nrm.clone().multiplyScalar(2)); m.scale.set(W0, H0, 1); ball.add(m);
+        const c = { m, mat, pi, nrm, q: m.quaternion.clone(), lift: 0, liftT: 0, hov: 0, hovT: 0, morph: 0, reveal: 0, delay: reduced ? 0 : 0.35 + Math.random() * 0.9, ready: false, big: false };
+        texFor(pi, false, (t) => { mat.uniforms.uMap.value = t; mat.uniforms.uHas.value = 1; c.ready = true; if (!shown) { try { renderer.initTexture(t); } catch (e) {} } });
+        m.userData.card = c; cards.push(c);
+      }
+    });
+    // keyboard and screen-reader access: one button per photograph
+    const ol = $('list'); photos.forEach((p, i) => { const li = document.createElement('li'), b = document.createElement('button'); b.type = 'button'; b.textContent = (p.title || 'Photograph') + ', ' + (i + 1) + ' of ' + n; b.addEventListener('click', () => focusPhoto(i)); b.addEventListener('focus', () => focusPhoto(i)); li.appendChild(b); ol.appendChild(li); });
+    resize();
+  }
+
+  // ---------- camera: how far back to stand so the sphere sits like it does on a poster ----------
+  let camZ = 6, camZT = 6, Didle = 4.9, fpx = 1;
+  function resize() {
+    const w = innerWidth, h = innerHeight; renderer.setPixelRatio(Math.min(2, devicePixelRatio || 1)); renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix();
+    const t = Math.tan(camera.fov * Math.PI / 360); fpx = (h / 2) / t;
+    const fit = w < 760 ? 0.94 : 0.75; Didle = Math.max(2 / (2 * t * fit) + 0.35, 2 / (2 * t * camera.aspect * (w < 760 ? 0.92 : 0.7)) + 0.35);
+    if (!focus) camZT = Didle; else camZT = focusDist(focus);
+  }
+  addEventListener('resize', resize);
+
+  // ---------- turning: a quaternion, an angular velocity, and a slow idle spin ----------
+  const autoAxis = new T.Vector3(0.16, 1, 0.05).normalize(); const AUTO = 0.2;
+  let omega = new T.Vector3().copy(autoAxis).multiplyScalar(reduced ? 0 : 2.4); let introT = 0, scale = reduced ? 1 : 0.68;
+  const tmpQ = new T.Quaternion(), tmpV = new T.Vector3();
+  function spin(axis, ang) { if (!ang) return; tmpQ.setFromAxisAngle(axis, ang); ball.quaternion.premultiply(tmpQ); }
+
+  // ---------- focus: rotate the photograph to face you, lift it out, and fly in ----------
+  let focus = null, anim = null, show = null;
+  const ease = (x) => (x < 0.5 ? 8 * x * x * x * x : 1 - Math.pow(-2 * x + 2, 4) / 2);
+  function focusDist(c) {
+    const p = photos[c.pi], A = Math.min(2, Math.max(0.5, p.w && p.h ? p.w / p.h : 1.33)), area = W0 * H0, w = Math.sqrt(area * A), h = Math.sqrt(area / A);
+    const small = innerWidth < 760, d = Math.max(h * fpx / (innerHeight * (small ? 0.5 : 0.62)), w * fpx / (innerWidth * (small ? 0.9 : 0.6)));
+    return R + LIFT + d;
+  }
+  const LIFT = 0.8;
+  function setFocus(c) {
+    if (!c) return unfocus(); if (focus === c) return;
+    if (focus) { focus.liftT = 0; }
+    const q0 = ball.quaternion.clone(), q1 = c.q.clone().invert();
+    anim = { t: 0, d: reduced ? 0.001 : (focus ? 0.95 : 1.15), q0, q1, z0: camZ, z1: focusDist(c) };
+    focus = c; c.liftT = 1; camZT = anim.z1; omega.set(0, 0, 0);
+    document.body.classList.add('open'); $('plus').setAttribute('aria-label', 'Close the photograph'); $('cur').textContent = pad(c.pi + 1);
+    if (!c.big && photos[c.pi].src && !photos[c.pi].canvas) texFor(c.pi, true, (t) => { if (focus === c) { c.mat.uniforms.uMap.value = t; c.big = true; } });
+  }
+  function unfocus() {
+    if (!focus) return; const c = focus; focus = null; c.liftT = 0; anim = null; camZT = Didle; stopShow();
+    if (c.big) { texFor(c.pi, false, (t) => { c.mat.uniforms.uMap.value = t; c.big = false; }); }
+    document.body.classList.remove('open'); $('plus').setAttribute('aria-label', 'Open the photograph in front'); $('cur').textContent = '00';
+  }
+  // the copy of photograph i that needs the least turning to face you
+  function nearest(pred) { let best = null, bz = -9; for (const c of cards) { if (!pred(c)) continue; const z = tmpV.copy(c.nrm).applyQuaternion(ball.quaternion).z; if (z > bz) { bz = z; best = c; } } return best; }
+  function focusPhoto(i) { setFocus(nearest((c) => c.pi === i)); }
+  function step(d) { const n = photos.length, i = focus ? (focus.pi + d + n) % n : 0; focusPhoto(i); }
+  function stopShow() { if (show) { clearInterval(show); show = null; $('show').textContent = 'Start slideshow'; } }
+  $('show').addEventListener('click', () => { if (show) { stopShow(); return; } if (!focus) setFocus(nearest(() => true)); show = setInterval(() => step(1), 4200); $('show').textContent = 'Stop slideshow'; });
+  $('plus').addEventListener('click', () => { if (focus) unfocus(); else setFocus(nearest(() => true)); });
+
+  // ---------- pointer: drag turns the sphere like a trackball, a tap opens what is under it ----------
+  const ray = new T.Raycaster(), ndc = new T.Vector2(); let drag = null, hover = null, lastMove = null;
+  function pick(x, y) { ndc.set(x / innerWidth * 2 - 1, -(y / innerHeight) * 2 + 1); ray.setFromCamera(ndc, camera); const hit = ray.intersectObjects(ball.children, false)[0]; return hit ? hit.object.userData.card : null; }
+  canvas.addEventListener('pointerdown', (e) => { if (e.button > 0) return; canvas.setPointerCapture(e.pointerId); drag = { x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY, t: performance.now(), moved: false }; stopShow(); canvas.classList.add('drag'); });
+  canvas.addEventListener('pointermove', (e) => {
+    lastMove = { x: e.clientX, y: e.clientY };
+    if (!drag) return; const dx = e.clientX - drag.x, dy = e.clientY - drag.y, now = performance.now(), dt = Math.max(0.008, (now - drag.t) / 1000);
+    if (!drag.moved && Math.hypot(e.clientX - drag.x0, e.clientY - drag.y0) > 6) { drag.moved = true; if (focus) unfocus(); }
+    if (!drag.moved || focus) return;
+    const rpx = R * fpx / (camZ - 0.4), len = Math.hypot(dx, dy); if (!len) return;
+    tmpV.set(dy, dx, 0).normalize(); const ang = len / rpx; spin(tmpV, ang);
+    omega.lerp(tmpV.clone().multiplyScalar(ang / dt), 0.5); drag.x = e.clientX; drag.y = e.clientY; drag.t = now;
+  });
+  const end = (e) => { if (!drag) return; const d = drag; drag = null; canvas.classList.remove('drag'); if (performance.now() - d.t > 90) omega.multiplyScalar(0.25);
+    if (!d.moved) { const c = pick(e.clientX, e.clientY); if (c && c === focus) unfocus(); else if (c) setFocus(c); else if (focus) unfocus(); } };
+  canvas.addEventListener('pointerup', end); canvas.addEventListener('pointercancel', () => { drag = null; canvas.classList.remove('drag'); });
+  canvas.addEventListener('pointerleave', () => { lastMove = null; });
+  canvas.addEventListener('wheel', (e) => { e.preventDefault(); if (focus) { if (e.deltaY > 30) unfocus(); return; } tmpV.set(0, 1, 0); spin(tmpV, -e.deltaX * 0.0025); tmpV.set(1, 0, 0); spin(tmpV, -e.deltaY * 0.0015); omega.multiplyScalar(0.6); }, { passive: false });
+
+  addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') { if (focus) unfocus(); else if (embedded && mode !== 'photos') leave(); return; }
+    if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { if (focus) { stopShow(); step(e.key === 'ArrowRight' ? 1 : -1); } else omega.y += e.key === 'ArrowRight' ? 0.9 : -0.9; }
+    if (e.key === 'ArrowUp' || e.key === 'ArrowDown') { if (!focus) omega.x += e.key === 'ArrowDown' ? 0.7 : -0.7; }
+  });
+
+  // ---------- the frame loop ----------
+  let last = performance.now(), running = false, parked = embedded, shown = !embedded;
+  function tick(now) {
+    if (!running) return; requestAnimationFrame(tick);
+    const dt = Math.min(0.05, (now - last) / 1000); last = now; introT += dt;
+    scale += (1 - scale) * Math.min(1, dt * 2.4);
+    if (anim) { anim.t += dt / anim.d; const k = ease(Math.min(1, anim.t)); ball.quaternion.slerpQuaternions(anim.q0, anim.q1, k); camZ = anim.z0 + (anim.z1 - anim.z0) * k; if (anim.t >= 1) anim = null; }
+    else {
+      if (!drag && !focus) { omega.lerp(tmpV.copy(autoAxis).multiplyScalar(reduced ? 0 : AUTO), Math.min(1, dt * (introT < 2 ? 0.9 : 1.6))); const w = omega.length(); if (w > 1e-5) spin(tmpV.copy(omega).divideScalar(w), w * dt); }
+      camZ += (camZT - camZ) * Math.min(1, dt * (focus ? 6 : 3.2));
+    }
+    camera.position.set(0, 0, camZ); ball.scale.setScalar(scale);
+    // hover: what is under the pointer brightens and rises a little
+    const h = !drag && lastMove && !anim ? pick(lastMove.x, lastMove.y) : null;
+    if (h !== hover) { if (hover) hover.hovT = 0; hover = h; if (h) h.hovT = 1; canvas.classList.toggle('hover', !!h); }
+    for (const c of cards) {
+      c.lift += (c.liftT - c.lift) * Math.min(1, dt * (c.liftT ? 3.2 : 4.5)); c.hov += (c.hovT - c.hov) * Math.min(1, dt * 8);
+      const mo = c.morph += ((c === focus ? 1 : 0) - c.morph) * Math.min(1, dt * 4);
+      if (c.ready && c.reveal < 1 && introT > c.delay) c.reveal = Math.min(1, c.reveal + dt * 1.8);
+      const off = R + c.lift * LIFT + c.hov * 0.035 * (1 - c.lift); c.m.position.copy(c.nrm).multiplyScalar(off);
+      const U = c.mat.uniforms, p = photos[c.pi], A = Math.min(2, Math.max(0.5, p.w && p.h ? p.w / p.h : 1.33)), area = W0 * H0;
+      const w = W0 + (Math.sqrt(area * A) - W0) * mo, hh = H0 + (Math.sqrt(area / A) - H0) * mo;   // the opened photograph grows to its own shape
+      c.m.scale.set(w, hh, 1); U.uSize.value.set(w, hh); U.uRad.value = W0 * 0.055; U.uReveal.value = c.reveal * c.reveal * (3 - 2 * c.reveal); U.uHover.value = c.hov;
+      c.m.renderOrder = c === focus ? 2 : 0;
+    }
+    renderer.render(scene, camera);
+  }
+
+  // ---------- inside the loft: sleep while hidden ----------
+  const wake = () => { if (running || parked || document.hidden || !cards.length) return; running = true; last = performance.now(); requestAnimationFrame(tick); };
+  // first time on screen: play the opening (the sphere spins up and grows, the photographs fade in, the type slides up)
+  function reveal() { if (!parked) return; parked = false;
+    if (!shown) { shown = true; introT = 0; scale = reduced ? 1 : 0.68; omega.copy(autoAxis).multiplyScalar(reduced ? 0 : 2.4); for (const c of cards) c.reveal = 0; fontsIn(); }
+    wake(); }
+  addEventListener('message', (e) => { if (e.source !== window.parent) return; const d = e.data || {};
+    if (d.type === 'portfolio:hide') { parked = true; running = false; if (focus) unfocus(); }
+    else if (d.type === 'portfolio:show') reveal();
+    else if (d.type === 'portfolio:state') { mode = d.mode === 'photos' ? 'photos' : 'loft'; loftButton(d.loft); if (d.visible) reveal(); } });
+  if (embedded) { loftButton(null); try { window.parent.postMessage({ type: 'portfolio:hello' }, '*'); } catch (e) {} }
+  document.addEventListener('visibilitychange', () => { if (document.hidden) running = false; else wake(); });
+
+  load();
+})();
+</script>
+</body>
+</html>
