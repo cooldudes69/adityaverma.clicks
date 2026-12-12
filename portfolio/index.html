@@ -4,6 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Aditya Verma — Photographs</title>
+<link rel="icon" href="/av-icon-light.png" type="image/png" media="(prefers-color-scheme: light)">
+<link rel="icon" href="/av-icon-dark.png" type="image/png" media="(prefers-color-scheme: dark)">
+<link rel="apple-touch-icon" href="/av-icon-dark.png">
 <meta name="description" content="Photographs by Aditya Verma, on a sphere you can turn with your hand.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -32,7 +35,7 @@
   /* whose photographs these are; the sphere does the rest */
   .who { position: absolute; left: var(--gut); top: var(--gut); }
   h1 { margin: 0; display: flex; align-items: center; gap: 10px; font-size: clamp(22px, 1.9vw, 30px); font-weight: 500; line-height: 1.15; letter-spacing: -0.01em; }
-  h1 svg { width: 0.75em; height: 0.75em; flex: none; }
+  h1 img { width: 1.35em; height: 1.35em; flex: none; margin: -0.3em 0 -0.3em -0.15em; }
   .who p { margin: 4px 0 0; font-size: 15px; line-height: 1.4; color: var(--muted); }
 
   .loft { position: absolute; right: var(--gut); top: calc(var(--gut) - 10px); min-height: 44px; padding: 0 2px; font: inherit; font-size: 15px; color: var(--ink); background: none; border: 0; cursor: pointer; display: none; text-decoration: underline; text-decoration-color: transparent; text-underline-offset: 4px; }
@@ -86,7 +89,7 @@
 
 <div class="ui">
   <div class="who">
-    <h1><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><ellipse cx="12" cy="12" rx="10.2" ry="4.6" transform="rotate(-28 12 12)"/><circle cx="12" cy="12" r="2.4" fill="currentColor" stroke="none"/></svg>Aditya Verma</h1>
+    <h1><img src="/av-icon-light.png" alt="" width="40" height="40">Aditya Verma</h1>
     <p>Photographs</p>
   </div>
 
