@@ -197,7 +197,7 @@ a{color:#f6ecdc}a:hover{color:#ffffff}
 .lg-joy.on{cursor:grabbing}.lg-joy.on i{transition:none}
 .lg-joy b{position:absolute;top:50%;width:0;height:0;margin-top:-5px;border:5px solid transparent}
 .lg-joy b:first-of-type{left:9px;border-right-color:rgba(255,248,236,.55)}.lg-joy b:last-of-type{right:9px;border-left-color:rgba(255,248,236,.55)}
-@media (max-width:900px){.lg-coach,.lg-msg{bottom:150px}.lg-joy{bottom:150px}}
+@media (max-width:900px){.lg-coach,.lg-msg{bottom:150px}}
 @media (max-width:560px){.lg-cols{gap:20px}.lg-coach{padding:14px 16px 12px}}
 @media (prefers-reduced-motion:reduce){.lg-coach,.lg-msg{transform:translate(-50%,0)}.lg-dot.em::before{animation:none;display:none}}
 @media (prefers-reduced-motion:reduce){
@@ -2960,13 +2960,12 @@ class Component extends DCLogic {
       x.save(); parkR(); x.fillStyle = '#3d3820'; x.fill(); x.clip();
       const litter = ['rgba(130,72,26,0.55)', 'rgba(160,104,40,0.5)', 'rgba(92,90,40,0.5)', 'rgba(40,36,20,0.55)', 'rgba(178,120,48,0.4)', 'rgba(120,40,20,0.4)'];
       for (let i = 0; i < W * H / 160; i++) { x.fillStyle = litter[i % litter.length]; const s2 = 1 + Math.random() * 3.2; x.fillRect(Math.random() * W, Math.random() * H, s2, s2); }
-      // lawns: mown stripes, worn patches, picnic blankets and drifts of leaves at the edges
+      // lawns: mown stripes, faint unevenness in the grass and drifts of leaves at the edges (the flat picnic-blanket squares read as a render fault, so they are gone)
       LAWN.forEach((p, li) => { x.save(); poly(p); x.clip(); x.fillStyle = '#6f8a3c'; x.fill(); const cx = p.reduce((s, q) => s + q[0], 0) / p.length, cz = p.reduce((s, q) => s + q[1], 0) / p.length;
         for (let k = -60; k < 60; k++) { x.fillStyle = k % 2 ? 'rgba(130,160,70,0.22)' : 'rgba(60,90,30,0.18)'; x.save(); x.translate(X(cx), Z(cz)); x.rotate(0.4 + li); x.fillRect(k * 6 * S, -400 * S, 6 * S, 800 * S); x.restore(); }
-        for (let i = 0; i < 1400; i++) { const a = Math.random() * 6.3, r = Math.random(), px = cx + Math.cos(a) * r * 200, pz = cz + Math.sin(a) * r * 190; x.fillStyle = ['rgba(150,160,80,0.25)', 'rgba(70,96,40,0.25)', 'rgba(170,150,90,0.18)'][i % 3]; x.beginPath(); x.arc(X(px), Z(pz), (2 + Math.random() * 7) * S, 0, 6.3); x.fill(); }
+        for (let i = 0; i < 1400; i++) { const a = Math.random() * 6.3, r = Math.random(), px = cx + Math.cos(a) * r * 200, pz = cz + Math.sin(a) * r * 190; x.fillStyle = ['rgba(140,160,80,0.08)', 'rgba(70,96,40,0.09)', 'rgba(120,140,70,0.06)'][i % 3]; x.beginPath(); x.arc(X(px), Z(pz), (2 + Math.random() * 7) * S, 0, 6.3); x.fill(); }
         x.lineWidth = 16 * S; x.strokeStyle = 'rgba(150,92,34,0.32)'; poly(p); x.stroke(); x.lineWidth = 7 * S; x.strokeStyle = 'rgba(176,112,40,0.3)'; x.stroke();
-        for (let i = 0; i < 220; i++) { const q = p[(Math.random() * p.length) | 0], t = 0.75 + Math.random() * 0.25; x.fillStyle = ['#c86a22', '#d9a032', '#a5401e'][i % 3]; x.globalAlpha = 0.45; x.beginPath(); x.arc(X(cx + (q[0] - cx) * t), Z(cz + (q[1] - cz) * t), (1 + Math.random() * 3) * S, 0, 6.3); x.fill(); } x.globalAlpha = 1;
-        for (let i = 0; i < 90; i++) { const a = Math.random() * 6.3, r = Math.sqrt(Math.random()) * 0.75; x.fillStyle = ['#e8e2d4', '#c23a2a', '#2f4f8f', '#f0c040', '#1d1d1d', '#d97a9a'][i % 6]; x.fillRect(X(cx + Math.cos(a) * r * 120) - 1, Z(cz + Math.sin(a) * r * 110) - 1, Math.max(2, 2.2 * S), Math.max(2, 2.2 * S)); }
+        for (let i = 0; i < 220; i++) { const q = p[(Math.random() * p.length) | 0], t = 0.75 + Math.random() * 0.25; x.fillStyle = ['#c86a22', '#d9a032', '#a5401e'][i % 3]; x.globalAlpha = 0.1; x.beginPath(); x.arc(X(cx + (q[0] - cx) * t), Z(cz + (q[1] - cz) * t), (0.6 + Math.random() * 1.6) * S, 0, 6.3); x.fill(); } x.globalAlpha = 1;
         x.restore(); });
       BALL.forEach(([hx, hz, a]) => { x.save(); x.translate(X(hx), Z(hz)); x.rotate(a); x.fillStyle = '#c08a5c'; x.beginPath(); x.moveTo(0, 0); x.arc(0, 0, 30 * S, -0.82, 0.82); x.closePath(); x.fill();
         x.fillStyle = '#7b9742'; x.save(); x.translate(13 * S, 0); x.rotate(Math.PI / 4); x.fillRect(-8.5 * S, -8.5 * S, 17 * S, 17 * S); x.restore();
@@ -3732,7 +3731,7 @@ class Component extends DCLogic {
  dc *= mix(1.0, 0.8 + 0.28 * n1 + 0.16 * n2, gk * near) * mix(1.0, 0.9 + 0.2 * n3, gk);
  dc = mix(dc, dc * vec3(0.78, 1.12, 0.72), gk * (uSeason.x + uSeason.y) * 0.9);
  float pave = (1.0 - gk) * step(sat, 0.12); float walk = pave * smoothstep(0.42, 0.6, lum); float asph = pave * (1.0 - smoothstep(0.3, 0.46, lum));
- float lf = smoothstep(0.66, 0.9, gn(vWP.xz * 3.1 + 5.0) * 0.7 + gn(vWP.xz * 11.0) * 0.3) * (walk + gk * 0.6 + asph * 0.25) * uSeason.z;
+ float lf = smoothstep(0.66, 0.9, gn(vWP.xz * 3.1 + 5.0) * 0.7 + gn(vWP.xz * 11.0) * 0.3) * (walk + gk * 0.2 + asph * 0.25) * uSeason.z;
  dc = mix(dc, mix(vec3(0.62, 0.3, 0.08), vec3(0.85, 0.6, 0.16), gn(vWP.xz * 9.0)), lf * 0.85);
  vec3 snowC = vec3(0.86, 0.89, 0.94) * (0.88 + 0.12 * n2);
  float tr = 0.0; float onSt = 1.0 - smoothstep(12.4, 13.2, abs(vWP.z + 25.0)); float fz = fract((vWP.z + 25.0) / 6.4); tr += onSt * (smoothstep(0.035, 0.0, abs(fz - 0.36)) + smoothstep(0.035, 0.0, abs(fz - 0.64)));
@@ -4288,7 +4287,7 @@ class Component extends DCLogic {
     // walking and looking
     if (this.lift) this.liftStep(dt);
     const cm = this.cam, ct = this.camT, kk = this.keys, sp = 1.6 * dt;
-    let fx = 0, fz = 0; { const J = this.joy; if (J && !this.pv && !(this.scope && this.scope.on) && !this.travel && !this.trip && !this.intro) { fz -= J.y; ct.yaw -= J.x * 1.5 * dt; } } if (kk.w || kk.arrowup) fz += 1; if (kk.s || kk.arrowdown) fz -= 1; if (kk.a || kk.arrowleft) fx -= 1; if (kk.d || kk.arrowright) fx += 1;
+    let fx = 0, fz = 0; { const J = this.joy; if (J && !this.pv && !(this.scope && this.scope.on) && !(this.travel && !this.travel.manual) && !this.trip && !this.intro) { fz -= J.y; ct.yaw -= J.x * 1.5 * dt; } } if (kk.w || kk.arrowup) fz += 1; if (kk.s || kk.arrowdown) fz -= 1; if (kk.a || kk.arrowleft) fx -= 1; if (kk.d || kk.arrowright) fx += 1;
     if (fx || fz) { const sy = Math.sin(ct.yaw), cy = Math.cos(ct.yaw); ct.x += (-sy * fz + cy * fx) * sp; ct.z += (-cy * fz - sy * fx) * sp; }
     if (this.room === 'darkroom') { const o = this.darkOrigin; ct.x = Math.max(o.x + 0.6, Math.min(o.x + 6.1, ct.x)); ct.z = Math.max(o.z - 1.15, Math.min(o.z + 1.2, ct.z)); } else {
     if (this.room === 'garage') ct.x = Math.max(this.garB.GX0 + 0.5, Math.min(this.garB.GX1 - 0.5, ct.x)); else ct.x = Math.max(-3.0, Math.min(3.0, ct.x));
@@ -4300,6 +4299,10 @@ class Component extends DCLogic {
     if (this.obstR && !(this.cine && this.cine.seat)) this.obstR.forEach((o) => { if (o.room !== this.room || (o.door && o.door.k > 0.7)) return; const P = 0.25, a0 = o.x0 - P, a1 = o.x1 + P, b0 = o.z0 - P, b1 = o.z1 + P; if (ct.x > a0 && ct.x < a1 && ct.z > b0 && ct.z < b1) { const d = [ct.x - a0, a1 - ct.x, ct.z - b0, b1 - ct.z], m = Math.min(d[0], d[1], d[2], d[3]); if (m === d[0]) ct.x = a0; else if (m === d[1]) ct.x = a1; else if (m === d[2]) ct.z = b0; else ct.z = b1; } });
     if (this.obst && !(this.cine && this.cine.seat)) this.obst.forEach((o) => { if (o.room !== this.room) return; const dx = ct.x - o.x, dz = ct.z - o.z, d = Math.hypot(dx, dz); if (d < o.r) { const k2 = o.r / Math.max(d, 0.001); ct.x = o.x + dx * k2; ct.z = o.z + dz * k2; } });
     }
+    if (this.stair && !this.travel && !this.trip && !this.intro && !this.pv && (this.room === 'loft' || this.room === 'attic') && (fx || fz)) { const S = this.stair, up = this.room === 'loft', aTop = S.a0 + (S.N + 1.4) * S.dt;
+      const ex = up ? S.cx + 1.4 : S.cx + 1.3 * Math.cos(aTop), ez = up ? S.cz - 0.2 : S.cz + 1.3 * Math.sin(aTop), sy = Math.sin(ct.yaw), cy = Math.cos(ct.yaw), mx = -sy * fz + cy * fx, mz = -cy * fz - sy * fx, ml = Math.hypot(mx, mz) || 1;
+      const tx = S.cx - ct.x, tz = S.cz - ct.z, tl = Math.hypot(tx, tz) || 1;
+      if (Math.hypot(ct.x - ex, ct.z - ez) < 0.75 && (mx * tx + mz * tz) / (ml * tl) > 0.55) { this.keys = Object.assign({}, this.keys); this.climb(up ? 'attic' : 'loft', true); } }
     if (this.stair && this.room !== 'darkroom' && this.room !== 'garage') { const S = this.stair, dx = ct.x - S.cx, dz = ct.z - S.cz, d = Math.hypot(dx, dz), mr = 1.15; if (d < mr) { const k2 = mr / Math.max(d, 0.001); ct.x = S.cx + dx * k2; ct.z = S.cz + dz * k2; } }
     const km = 1 - Math.exp(-dt * 6), kl = 1 - Math.exp(-dt * 14);
     cm.x += (ct.x - cm.x) * km; cm.z += (ct.z - cm.z) * km; cm.yaw += (ct.yaw - cm.yaw) * kl; cm.pitch += (ct.pitch - cm.pitch) * kl;
@@ -4337,7 +4340,7 @@ class Component extends DCLogic {
     if (u >= 1) { this.intro = null; cam.fov = this.baseFov || I.fov0; cam.updateProjectionMatrix(); } }
   stopAnim() { const p = this.camera.position, r = this.camera.rotation; if (this.travel) this.room = p.y > this.Y0 + 0.9 ? 'attic' : 'loft'; this.travel = null; this.trip = null; this._going = false; this._animT = 0; if (this.baseFov) { this.camera.fov = this.baseFov; this.camera.updateProjectionMatrix(); }
     const pose = { x: p.x, z: p.z, yaw: r.y, pitch: Math.max(-0.6, Math.min(0.65, r.x)) }; Object.assign(this.cam, pose); Object.assign(this.camT, pose); this.keys = {}; this.setState({ fade: 0, fadeMs: 300, room: this.room }); }
-  onDown = (e) => { if (e.button !== undefined && e.button > 0) return; if (this.intro) { this.intro.skip = true; return; } if (this.travel || this.trip) { this.stopAnim(); return; } const el = e.currentTarget; try { el.focus({ preventScroll: true }); } catch (er) {} this.drag = { x: e.clientX, y: e.clientY }; this.armDrag(); this.down0 = { x: e.clientX, y: e.clientY, t: performance.now() }; this.setState({ cursor: 'grabbing' }); this.touched(); };
+  onDown = (e) => { if (e.button !== undefined && e.button > 0) return; if (this.intro) { this.intro.skip = true; return; } if (this.trip || (this.travel && !this.travel.manual)) { this.stopAnim(); return; } const el = e.currentTarget; try { el.focus({ preventScroll: true }); } catch (er) {} this.drag = { x: e.clientX, y: e.clientY }; this.armDrag(); this.down0 = { x: e.clientX, y: e.clientY, t: performance.now() }; this.setState({ cursor: 'grabbing' }); this.touched(); };
   armDrag() { if (this._dragOn) return; this._dragOn = true;
     this._wm = (ev) => { if (!this.drag || !this.camT) return; const dx = ev.clientX - this.drag.x, dy = ev.clientY - this.drag.y; this.drag = { x: ev.clientX, y: ev.clientY }; if (this.scope && this.scope.on) { this.scopeDrag(dx, dy); return; } if (this.pv) { this.pvLook(dx, dy); return; } this.camT.yaw += dx * 0.0042; this.camT.pitch = Math.max(-0.6, Math.min(0.65, this.camT.pitch + dy * 0.0036)); };
     this._wu = (ev) => { window.removeEventListener('pointermove', this._wm); window.removeEventListener('pointerup', this._wu); window.removeEventListener('pointercancel', this._wu); window.removeEventListener('blur', this._wu); this._dragOn = false; if (this.drag) this.onUp(ev && ev.clientX !== undefined ? ev : null); };
@@ -4346,7 +4349,7 @@ class Component extends DCLogic {
     this.camT.yaw += dx * 0.0042; this.camT.pitch = Math.max(-0.6, Math.min(0.65, this.camT.pitch + dy * 0.0036)); };
   onUp = (e) => { const d0 = this.down0; if (this.scope && this.scope.on && d0 && e) { this.drag = null; this.down0 = null; if (Math.hypot(e.clientX - d0.x, e.clientY - d0.y) < 6 && performance.now() - d0.t < 500) this.scopeClick(e); return; } this.drag = null; this.down0 = null; if (this.state.cursor !== 'grab') this.setState({ cursor: 'grab' }); if (e && e.target === this.canvasRef.current) { this._hv = e; if (!this._hq) this._hq = requestAnimationFrame(() => { this._hq = 0; this.guideHover(this._hv); }); }
     if (e && d0 && Math.hypot(e.clientX - d0.x, e.clientY - d0.y) < 6 && performance.now() - d0.t < 500) { const t = this.pickTag(e) || (this.pv ? null : this.markerAt(e)); this.guideUsed(t); if (t && t.startsWith('print:')) this.pvOpen(+t.slice(6)); else if (this.pv) { /* up close to a print, only the prints answer */ } else if (t === 'stairs') this.goRoom(this.room === 'loft' ? 'attic' : 'loft'); else if (t === 'door:darkroom') this.goRoom('darkroom'); else if (t === 'door:up') this.goRoom('loft'); else if (t === 'safelight') this.safeAmber = !this.safeAmber; else if (t === 'loftwin') this.loftOpen = !this.loftOpen; else if (t === 'roofwin') this.roofWin.open = !this.roofWin.open; else if (t === 'loftfire') this.lfOn = !this.lfOn; else if (t === 'telescope') this.enterScope(); else if (t === 'lift:call') this.liftCall(); else if (t === 'lift:L' || t === 'lift:P') this.liftPress(t.slice(5)); else if (t === 'bedlight') this.bedOn = this.bedOn === false; else if (t === 'deskctl' && this.deskH) this.deskH.up = !this.deskH.up; else if (t === 'portfolio') this.openPortfolio(); else if (t && t.startsWith('dendoor:') && this.denDoors) { const D = this.denDoors[+t.slice(8)]; if (D) D.open = !D.open; } else if (t && this.cine) { if (t.startsWith('seat:')) this.cine.sit(t.slice(5)); else if (t === 'screen') this.cine.screen(); else if (t.startsWith('reel:')) this.cine.setReel(t.slice(5)); else if (t === 'popcorn') this.cine.pop = 1.6; } } else if (e && d0 && this.scope && this.scope.on && Math.hypot(e.clientX - d0.x, e.clientY - d0.y) < 6) this.scopeClick(e); };
-  climb(target) { this.prep(target); const T = this.T, S = this.stair, up = target === 'attic';
+  climb(target, manual) { this.prep(target); const T = this.T, S = this.stair, up = target === 'attic';
     const hel = []; for (let j = 0; j <= S.N; j++) { const a = S.a0 + (j + 0.5) * S.dt; hel.push(new T.Vector3(S.cx + 0.47 * Math.cos(a), Math.min(S.N, j + 1) * S.rise + 1.5, S.cz + 0.47 * Math.sin(a))); }
     const aTop = S.a0 + (S.N + 1.4) * S.dt;
     const bIn = new T.Vector3(S.cx + 1.4, 1.3, S.cz - 0.2), bOut = new T.Vector3(S.cx + 2.6, 1.3, S.cz + 1.4);
@@ -4354,10 +4357,16 @@ class Component extends DCLogic {
     const seq = up ? [bIn].concat(hel, [tIn, tOut]) : [tIn].concat(hel.slice().reverse(), [bIn, bOut]);
     const pts = [this.camera.position.clone()]; seq.forEach((v) => { if (v.distanceTo(pts[pts.length - 1]) > 0.25) pts.push(v); });
     const curve = new T.CatmullRomCurve3(pts, false, 'centripetal');
-    this.travel = { curve, t: 0, s: 0, L: curve.getLength(), target, yaw: this.cam.yaw, pitch: this.cam.pitch, endYaw: up ? -0.15 : -0.1 }; this.touched(); }
+    this.travel = { curve, t: 0, s: 0, L: curve.getLength(), target, yaw: this.cam.yaw, pitch: this.cam.pitch, endYaw: up ? -0.15 : -0.1, manual: !!manual, ly: this.camT.yaw, lp: this.camT.pitch, from: this.room }; this.touched(); }
   travelStep(dt) { const tr = this.travel, S = this.stair, q0 = tr.curve.getPointAt(Math.min(1, tr.s / tr.L)), dS = Math.hypot(q0.x - S.cx, q0.z - S.cz), onFloor = Math.max(0, Math.min(1, (dS - 1.0) / 0.6));
     const vmax = 0.42 + 0.48 * onFloor * onFloor * (3 - 2 * onFloor), ramp = Math.max(0.12, Math.min(1, (tr.s + 0.12) / 0.9, (tr.L - tr.s + 0.03) / 0.9));
-    tr.s = Math.min(tr.L, tr.s + vmax * ramp * dt); tr.t = tr.s / tr.L; if (tr.L - tr.s < 0.002) tr.t = 1; const e = tr.t;
+    if (tr.manual) {
+      // walking the stair yourself: forward climbs on, back goes back the way you came, nothing moves you while you stand still; step off the bottom and you are on the floor again
+      const kk = this.keys || {}, J = this.joy, f = Math.max(-1, Math.min(1, ((kk.w || kk.arrowup) ? 1 : 0) - ((kk.s || kk.arrowdown) ? 1 : 0) - (J ? J.y : 0) + (this._mWheel || 0))); this._mWheel = 0;
+      tr.s = Math.max(0, Math.min(tr.L, tr.s + 1.4 * vmax * Math.max(0.35, ramp) * f * dt));
+      if (tr.s <= 0 && f < 0) { const back = tr.from; this.travel = null; this.camera.fov = this.baseFov; this.camera.updateProjectionMatrix(); const q = tr.curve.getPointAt(0); Object.assign(this.cam, { x: q.x, z: q.z, yaw: tr.yaw, pitch: 0 }); Object.assign(this.camT, this.cam); this.room = back; this.setState({ room: back }); return; }
+    } else tr.s = Math.min(tr.L, tr.s + vmax * ramp * dt);
+    tr.t = tr.s / tr.L; if (tr.L - tr.s < 0.002) tr.t = 1; const e = tr.t;
     const p = tr.curve.getPointAt(e), tan = tr.curve.getTangentAt(Math.min(0.995, Math.max(0.005, e)));
     const ahead = tr.curve.getPointAt(Math.min(1, e + 1.6 / tr.L)), onSt = 1 - Math.max(0, Math.min(1, (Math.hypot(p.x - S.cx, p.z - S.cz) - 0.8) / 0.6)), tgt = ahead.clone();
     tgt.y -= (tr.target === 'attic' ? 1.05 : 0.6) * onSt; tgt.x += (S.cx - tgt.x) * 0.1 * onSt; tgt.z += (S.cz - tgt.z) * 0.1 * onSt;
@@ -4368,7 +4377,8 @@ class Component extends DCLogic {
     const kl = Math.min(1, dt * 2.2), pt = Math.max(-0.55, Math.min(0.3, pt0)) * (1 - endK); tr.yaw += (yt - tr.yaw) * kl; tr.pitch += (pt - tr.pitch) * Math.min(1, dt * 1.8);
     if (!tr.pos) tr.pos = p.clone(); else tr.pos.lerp(p, Math.min(1, dt * 10));
     const w = sm(0, 0.16, tr.t) * (1 - sm(0.84, 1, tr.t)), bob = this.reduced ? 0 : Math.sin(e * tr.curve.getLength() * 5.2) * 0.012 * w;
-    this.camera.position.set(tr.pos.x, tr.pos.y + bob, tr.pos.z); this.camera.rotation.set(tr.pitch, tr.yaw, 0);
+    const oy = tr.manual ? this.camT.yaw - tr.ly : 0, op = tr.manual ? Math.max(-0.5, Math.min(0.5, this.camT.pitch - tr.lp)) : 0; if (tr.manual && !this.drag && !(this.joy && this.joy.x)) { const kd = Math.min(1, dt * 0.8); this.camT.yaw -= oy * kd; this.camT.pitch -= (this.camT.pitch - tr.lp) * kd; }
+    this.camera.position.set(tr.pos.x, tr.pos.y + bob, tr.pos.z); this.camera.rotation.set(tr.pitch + op, tr.yaw + oy, 0);
     this.camera.fov = this.baseFov + (this.wideFov - this.baseFov) * w; this.camera.updateProjectionMatrix();
     const rm = p.y > this.Y0 + 0.9 ? 'attic' : 'loft'; if (rm !== this.room) { this.room = rm; this.setState({ room: rm }); }
     if (tr.t >= 1) { this.camera.fov = this.baseFov; this.camera.updateProjectionMatrix(); Object.assign(this.cam, { x: p.x, z: p.z, yaw: tr.yaw, pitch: 0 }); Object.assign(this.camT, this.cam); this.room = tr.target; this.setState({ room: tr.target }); this.travel = null; this.keys = {}; } }
@@ -4523,7 +4533,10 @@ class Component extends DCLogic {
     if (!G.top.isConnected) { const root = this.rootRef.current; if (!root) return; root.insertBefore(G.dots, root.firstChild); root.appendChild(G.top); }
     const on = this.entry === 'loft' && !this.pfOpen && this.state.phase === 'ready' && !this.state.scopeOn && !this.state.pvOn && !this.pv && !(this.scope && this.scope.on);
     if (G.top.hidden === on) G.top.hidden = G.dots.hidden = !on;
-    if (G.frame % 60 === 1 || !G.w) { G.w = G.dots.clientWidth || window.innerWidth; G.h = G.dots.clientHeight || window.innerHeight; }
+    if (G.frame % 60 === 1 || !G.w) { G.w = G.dots.clientWidth || window.innerWidth; G.h = G.dots.clientHeight || window.innerHeight;
+      // the stick sits in the bottom-right corner unless the season and time bar has wrapped under it (narrow windows): then it rises to clear the bar
+      const bar = this.rootRef.current && this.rootRef.current.querySelector('[aria-label="Time of day"] > div'), J = G.joy; if (bar && J && on) { const rr = G.dots.getBoundingClientRect(), br = bar.getBoundingClientRect(), jl = rr.right - 24 - 120;
+        const b = br.width && br.right > jl - 8 ? Math.round(rr.bottom - br.top + 16) : 24; if (J._b !== b) { J._b = b; J.style.bottom = b + 'px'; } } }
     const still = on && !this.intro && !this.travel && !this.trip && !this._going && !this.liftAuto;
     if (this.drag || !still) this.gName(null);
     else if (G.frame % 6 === 0 && this._hv && G.ck !== G.hk) { G.hk = G.ck; this.guideHover(this._hv); }
@@ -4785,7 +4798,7 @@ class Component extends DCLogic {
       this.liftAuto = null; Object.assign(this.camT, sp); Object.assign(this.cam, sp); this.keys = {}; this.setState({ fade: 0, room: r }); this._going = false; }); }
   goRoom = (r) => { setTimeout(this.grabFocus, 0); if (!this.ready || this.room === r || this._going || this.travel || this.trip || this.pv) return; if (this.lift && (r === 'garage' || this.room === 'garage')) { if (this.liftAuto || this.lift.ride) return; if (!this.reduced && (r === 'garage' ? this.room === 'loft' : r === 'loft')) { this.liftAutoGo(r); return; } this.liftFade(r); return; } if (!this.reduced && ((r === 'darkroom' && this.room === 'loft') || (r === 'loft' && this.room === 'darkroom')) && this.darkHinge) { this.darkTrip(r); return; } if (!this.reduced && this.stair && r !== 'darkroom' && this.room !== 'darkroom') { this.climb(r); return; } this._going = true; clearTimeout(this._goT); this.setState({ fade: 1 }); this.touched(); const gate = Promise.all([this.prep(r), new Promise((q) => setTimeout(q, 450))]);
     gate.then(() => { if (this.dead) return; const from = this.room; this.room = r; const sp = r === 'darkroom' ? { x: this.darkOrigin.x + 5.4, z: 9.3, yaw: Math.PI / 2, pitch: -0.05 } : r === 'loft' && from === 'darkroom' ? { x: -2.4, z: 9.0, yaw: -1.25, pitch: 0.02 } : r === 'attic' ? { x: -2.2, z: 4.4, yaw: -0.57, pitch: 0.02 } : { x: -2.6, z: 6.6, yaw: -0.37, pitch: 0.02 }; Object.assign(this.camT, sp); Object.assign(this.cam, sp); this.keys = {}; this.setState({ fade: 0, room: r }); this._going = false; }); };
-  onWheel = (e) => { if (!this.camT) return; if (this.pv) { this.pvZoom(Math.exp(Math.max(-120, Math.min(120, e.deltaY)) * 0.0024)); return; } if (this.scope && this.scope.on) { const SC = this.scope; SC.magT = Math.max(20, Math.min(400, SC.magT * Math.exp(-Math.max(-120, Math.min(120, e.deltaY)) * 0.0022))); return; } const d = Math.max(-0.6, Math.min(0.6, -e.deltaY * 0.004)), sy = Math.sin(this.camT.yaw), cy = Math.cos(this.camT.yaw); this.camT.x -= sy * d; this.camT.z -= cy * d; this._gWheel = (this._gWheel || 0) + 1; this.touched(); };
+  onWheel = (e) => { if (!this.camT) return; if (this.travel && this.travel.manual) { this._mWheel = Math.max(-1, Math.min(1, -e.deltaY * 0.02)); return; } if (this.pv) { this.pvZoom(Math.exp(Math.max(-120, Math.min(120, e.deltaY)) * 0.0024)); return; } if (this.scope && this.scope.on) { const SC = this.scope; SC.magT = Math.max(20, Math.min(400, SC.magT * Math.exp(-Math.max(-120, Math.min(120, e.deltaY)) * 0.0022))); return; } const d = Math.max(-0.6, Math.min(0.6, -e.deltaY * 0.004)), sy = Math.sin(this.camT.yaw), cy = Math.cos(this.camT.yaw); this.camT.x -= sy * d; this.camT.z -= cy * d; this._gWheel = (this._gWheel || 0) + 1; this.touched(); };
   onKeyDown = (e) => { if (this.entry !== 'loft' || this.pfOpen) return; const k = e.key.toLowerCase(); if (this.scope && this.scope.on) { const SC = this.scope; if (k === 'escape' || k === 'q') this.exitScope(); else if (k === '+' || k === '=') SC.magT = Math.min(400, SC.magT * 1.25); else if (k === '-' || k === '_') SC.magT = Math.max(20, SC.magT / 1.25); else if (['arrowup', 'arrowdown', 'arrowleft', 'arrowright', 'w', 'a', 's', 'd'].indexOf(k) >= 0) { this.keys[k] = true; } e.preventDefault(); return; }
     if (this.pv) { const zi = () => this.pvZoom(0.8), zo = () => this.pvZoom(1.25), go = this.pv.out ? null : { arrowleft: () => this.pvMove(-1), a: () => this.pvMove(-1), arrowright: () => this.pvMove(1), d: () => this.pvMove(1), escape: this.pvBack, q: this.pvBack, arrowup: zi, w: zi, '+': zi, '=': zi, arrowdown: zo, s: zo, '-': zo, '_': zo }[k];
       if (go) { e.preventDefault(); go(); } else if (['w', 'a', 's', 'd', 'arrowup', 'arrowdown', 'arrowleft', 'arrowright'].indexOf(k) >= 0) e.preventDefault(); return; }
