@@ -1,0 +1,11 @@
+{
+  "name": "adityaverma-clicks",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "photos": "node portfolio/prepare-photos.mjs"
+  },
+  "devDependencies": {
+    "sharp": "^0.33.5"
+  }
+}
